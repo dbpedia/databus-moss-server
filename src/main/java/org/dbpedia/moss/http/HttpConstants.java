@@ -22,6 +22,8 @@ public final class HttpConstants {
         public static final String TEXT_TURTLE = "text/turtle";
         public static final String TEXT_HTML = "text/html";
         public static final String APPLICATION_SPARQL_QUERY = "application/sparql-query";
+        /** Accepts any media type; also what a request without an Accept header means. */
+        public static final String ANY = "*/*";
     }
 
     public static final class Methods {

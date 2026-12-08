@@ -49,7 +49,8 @@ public class FacetsResource implements FacetsApi {
 
         for (String acceptedType : acceptedTypes) {
             switch (acceptedType) {
-                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON -> {
+                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON,
+                        HttpConstants.MediaTypes.ANY -> {
                     ObjectNode result = getHalJsonList(facets);
                     return ResponseUtils.halOk(result, links);
                 }
@@ -125,7 +126,8 @@ public class FacetsResource implements FacetsApi {
 
         for (String acceptedType : acceptedTypes) {
             switch (acceptedType) {
-                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON -> {
+                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON,
+                        HttpConstants.MediaTypes.ANY -> {
                     return ResponseUtils.halOk(body, links);
                 }
                 case HttpConstants.MediaTypes.TEXT_HTML -> {

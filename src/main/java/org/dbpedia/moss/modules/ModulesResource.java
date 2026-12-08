@@ -60,7 +60,8 @@ public class ModulesResource implements ModulesApi {
 
         for (String acceptedType : acceptedTypes) {
             switch (acceptedType) {
-                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON -> {
+                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON,
+                        HttpConstants.MediaTypes.ANY -> {
                     ObjectNode result = getHALJsonList(modules);
                     return ResponseUtils.halOk(result, links);
                 }
@@ -137,7 +138,8 @@ public class ModulesResource implements ModulesApi {
 
         for (String acceptedType : acceptedTypes) {
             switch (acceptedType) {
-                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON -> {
+                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON,
+                        HttpConstants.MediaTypes.ANY -> {
                     ObjectNode body = module.toJson();
                     return ResponseUtils.halOk(body, links);
                 }

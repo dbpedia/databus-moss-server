@@ -60,7 +60,8 @@ public class TerminologiesResource implements TerminologiesApi {
 
         for (String acceptedType : acceptedTypes) {
             switch (acceptedType) {
-                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON -> {
+                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON,
+                        HttpConstants.MediaTypes.ANY -> {
                     ObjectNode result = getHalJsonList(terminologies);
                     return ResponseUtils.halOk(result, links);
                 }
@@ -129,7 +130,8 @@ public class TerminologiesResource implements TerminologiesApi {
 
         for (String acceptedType : acceptedTypes) {
             switch (acceptedType) {
-                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON -> {
+                case HttpConstants.MediaTypes.APPLICATION_JSON, HttpConstants.MediaTypes.APPLICATION_HAL_JSON,
+                        HttpConstants.MediaTypes.ANY -> {
                     ObjectNode body = terminology.toJson();
                     return ResponseUtils.halOk(body, links);
                 }
@@ -286,8 +288,8 @@ public class TerminologiesResource implements TerminologiesApi {
                 }
 
                 default -> {
-                    if (type.equalsIgnoreCase(terminology.getLanguage())) {
-                        Response.ResponseBuilder builder = Response.ok(content, terminology.getLanguage())
+                    if (type.equalsIgnoreCase(terminology.getLanguage()) || HttpConstants.MediaTypes.ANY.equals(type)) {
+                        Response.ResponseBuilder builder = Response.ok(content, getContentType(terminology))
                                 .encoding("UTF-8");
                         ResponseUtils.addLinkHeaders(builder, links);
                         return builder.build();
