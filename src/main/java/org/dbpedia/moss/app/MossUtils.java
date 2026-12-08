@@ -14,7 +14,9 @@ import java.net.URL;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -362,13 +364,51 @@ public final class MossUtils {
         return language;
     }
 
+    private record MediaRange(String type, double quality) {
+    }
+
+    /**
+     * Returns the RDF language the client prefers, or defaultLang if it names none.
+     * The Accept header can list several media ranges, e.g. "text/turtle, application/ld+json;q=0.5".
+     * They are tried by q-value (then by position); "*&#47;*" selects defaultLang.
+     */
     public static Lang getAcceptLang(HttpServletRequest req, Lang defaultLang) {
         String acceptHeader = req.getHeader(Constants.HTTP_HEADER_ACCEPT);
 
-        if (acceptHeader != null && !acceptHeader.isEmpty()) {
-            Lang parsedLang = RDFLanguages.contentTypeToLang(ContentType.create(acceptHeader));
-            if (parsedLang != null) {
-                return parsedLang;
+        if (acceptHeader == null || acceptHeader.isBlank()) {
+            return defaultLang;
+        }
+
+        List<MediaRange> ranges = new ArrayList<>();
+        for (String part : acceptHeader.split(",")) {
+            String[] params = part.split(";");
+            String type = params[0].trim().toLowerCase(Locale.ROOT);
+            double quality = 1.0;
+            for (int i = 1; i < params.length; i++) {
+                String param = params[i].trim();
+                if (param.toLowerCase(Locale.ROOT).startsWith("q=")) {
+                    try {
+                        quality = Double.parseDouble(param.substring(2).trim());
+                    } catch (NumberFormatException e) {
+                        // ignore a malformed q-value
+                    }
+                }
+            }
+            if (!type.isEmpty() && quality > 0) {
+                ranges.add(new MediaRange(type, quality));
+            }
+        }
+
+        // List.sort is stable, so ranges with equal q keep their order
+        ranges.sort(Comparator.comparingDouble(MediaRange::quality).reversed());
+
+        for (MediaRange range : ranges) {
+            if (range.type().equals("*/*")) {
+                return defaultLang;
+            }
+            Lang lang = RDFLanguages.contentTypeToLang(range.type());
+            if (lang != null) {
+                return lang;
             }
         }
         return defaultLang;
