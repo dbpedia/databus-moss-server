@@ -247,17 +247,18 @@ public class GstoreResource {
         connection.setRequestProperty(Constants.HTTP_HEADER_CONTENT_TYPE, language.getHeaderString());
         connection.setDoOutput(true);
     
-        try (OutputStream outputStream = connection.getOutputStream()) {
-            RDFDataMgr.write(outputStream, model, language);
-            outputStream.flush();
-        } catch (IOException e) {
-            throw new IOException("Failed to write model to output stream", e);
+        try {
+            try (OutputStream outputStream = connection.getOutputStream()) {
+                RDFDataMgr.write(outputStream, model, language);
+            }
+            int responseCode = connection.getResponseCode();
+            logger.debug("Response code: {}", responseCode);
+            if (responseCode < 200 || responseCode >= 300) {
+                throw new IOException("Failed to save the model: HTTP " + responseCode);
+            }
         } finally {
             connection.disconnect();
         }
-    
-        int responseCode = connection.getResponseCode();
-        logger.debug("Response code: {}", responseCode);
     }
 
     public void writeDocument(String content, Lang lang) throws IOException, URISyntaxException {
